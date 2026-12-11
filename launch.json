@@ -1,0 +1,115 @@
+
+#include <iostream>
+#include <stdexcept>
+using namespace std;
+
+class Meter {
+private:
+    int meterID;
+    int n;
+    float *readings;
+    const float tariff;
+
+public:
+    // Default Constructor
+    Meter() : meterID(0), n(0), readings(nullptr), tariff(5.0) {
+        cout << "Default Constructor Called" << endl;
+    }
+    // Parameterized Constructor
+    Meter(int id, int size) :
+        meterID(id), n(size), tariff(5.0) {
+
+        readings = new float[n
+        ];
+
+        cout << "Parameterized Constructor Called" << endl;
+
+        for (int i = 0; i < n; i++) {
+            readings[i
+            ] = 0;
+        }
+    }
+    // Input meter readings
+    void inputReadings() {
+        if (n == 0) {
+            cout << "Enter number of readings: ";
+            cin >> n;
+
+            if (n <= 0)
+                throw invalid_argument("Invalid number of readings!");
+
+            readings = new float[n
+            ];
+        }
+
+        cout << "\nEnter meter readings:\n";
+
+        for (int i = 0; i < n; i++) {
+            cin >> readings[i
+            ];
+
+            if (readings[i
+            ] < 0)
+                throw invalid_argument("Negative reading is not allowed!");
+
+            if (i > 0 && readings[i
+            ] < readings[i - 1
+            ])
+                throw invalid_argument("Reading cannot decrease!");
+        }
+    }
+    // Display billing cycles
+    void displayBill() {
+        cout << "\n----- SMART METER BILL -----\n";
+        cout << "Meter ID: " << meterID << endl;
+
+        for (int i = 1; i < n; i++) {
+            float opening = readings[i - 1
+            ];
+            float closing = readings[i
+            ];
+
+            float units = closing - opening;
+            float bill = units * tariff;
+
+            cout << "\nBilling Cycle " << i << endl;
+            cout << "Opening Reading: " << opening << endl;
+            cout << "Closing Reading: " << closing << endl;
+            cout << "Units Used: " << units << endl;
+            cout << "Bill Amount: Rs. " << bill << endl;
+        }
+    }
+    // Destructor
+    ~Meter() {
+        delete[] readings;
+        cout << "\nDestructor Called - Memory Freed" << endl;
+    }
+};
+
+int main() {
+    try {
+        int id, size;
+
+        cout << "SMART METER BILLING SYSTEM\n";
+
+        cout << "Enter Meter ID: ";
+        cin >> id;
+
+        cout << "Enter total number of readings: ";
+        cin >> size;
+
+        if (size < 2)
+            throw invalid_argument("At least two readings are required!");
+
+        Meter m1(id, size);
+
+        m1.inputReadings();
+        m1.displayBill();
+    }
+    catch (const exception &e) {
+        cout << "\nError: " << e.what() << endl;
+    }
+
+    return 0;
+}
+{}
